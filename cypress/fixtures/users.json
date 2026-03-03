@@ -1,0 +1,32 @@
+{
+    "standardUser": {
+        "username": "standard_user",
+        "password": "secret_sauce",
+        "description": "Normal user with full access"
+    },
+    "lockedOutUser": {
+        "username": "locked_out_user",
+        "password": "secret_sauce",
+        "description": "User that has been locked out"
+    },
+    "problemUser": {
+        "username": "problem_user",
+        "password": "secret_sauce",
+        "description": "User that experiences UI bugs"
+    },
+    "performanceGlitchUser": {
+        "username": "performance_glitch_user",
+        "password": "secret_sauce",
+        "description": "User with slow login performance"
+    },
+    "errorUser": {
+        "username": "error_user",
+        "password": "secret_sauce",
+        "description": "User that encounters errors"
+    },
+    "visualUser": {
+        "username": "visual_user",
+        "password": "secret_sauce",
+        "description": "User with visual layout bugs"
+    }
+}
