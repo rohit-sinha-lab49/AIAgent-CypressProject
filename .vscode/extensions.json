@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    // Cucumber (Gherkin) Full Support — enables step navigation, syntax highlighting, autocomplete
+    "alexkrechik.cucumberautocomplete",
+    // OR use the official Cucumber extension (pick one):
+    "cucumberopen.cucumber-official",
+    // Cypress helper
+    "cypress-io.cypress-snippets"
+  ]
+}

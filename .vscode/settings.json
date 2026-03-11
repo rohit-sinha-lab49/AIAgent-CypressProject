@@ -1,0 +1,15 @@
+{
+  // ── Cucumber (Gherkin) Full Support ──────────────────────────────────────
+  // Enables Ctrl+Click navigation from .feature steps → step definitions
+  "cucumber.features": [
+    "cypress/e2e/features/**/*.feature"
+  ],
+  "cucumber.glue": [
+    "cypress/e2e/step-definitions/**/*.steps.js"
+  ],
+
+  // ── File associations ─────────────────────────────────────────────────────
+  "files.associations": {
+    "*.feature": "cucumber"
+  }
+}
