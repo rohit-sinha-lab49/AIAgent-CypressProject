@@ -9,7 +9,7 @@ module.exports = defineConfig({
     viewportHeight: 720,
     defaultCommandTimeout: 10000,
     pageLoadTimeout: 30000,
-    video: true,
+    video: false,
     screenshotOnRunFailure: true,
     screenshotsFolder: 'cypress/reports/screenshots',
     videosFolder: 'cypress/reports/videos',
