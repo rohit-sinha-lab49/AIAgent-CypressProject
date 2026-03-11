@@ -1,9 +1,16 @@
 const { defineConfig } = require('cypress');
+const createBundler = require('@bahmutov/cypress-esbuild-preprocessor');
+const { addCucumberPreprocessorPlugin } = require('@badeball/cypress-cucumber-preprocessor');
+const { createEsbuildPlugin } = require('@badeball/cypress-cucumber-preprocessor/esbuild');
 
 module.exports = defineConfig({
   e2e: {
     baseUrl: 'https://www.saucedemo.com',
-    specPattern: 'cypress/e2e/**/*.cy.js',
+    // Support both .cy.js specs AND .feature files
+    specPattern: [
+      'cypress/e2e/**/*.cy.js',
+      'cypress/e2e/**/*.feature',
+    ],
     supportFile: 'cypress/support/e2e.js',
     viewportWidth: 1280,
     viewportHeight: 720,
@@ -22,8 +29,19 @@ module.exports = defineConfig({
       inlineAssets: true,
       saveAllAttempts: false,
     },
-    setupNodeEvents(on, config) {
+    async setupNodeEvents(on, config) {
+      // Mochawesome reporter
       require('cypress-mochawesome-reporter/plugin')(on);
+
+      // Cucumber preprocessor (generates JSON for multiple-cucumber-html-reporter)
+      await addCucumberPreprocessorPlugin(on, config);
+
+      on('file:preprocessor',
+        createBundler({
+          plugins: [createEsbuildPlugin(config)],
+        })
+      );
+
       return config;
     },
   },

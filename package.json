@@ -9,6 +9,12 @@
     "cy:run:checkout": "cypress run --spec 'cypress/e2e/checkout.cy.js'",
     "cy:run:headed": "cypress run --headed",
     "cy:run:chrome": "cypress run --browser chrome",
+    "cy:run:features": "cypress run --spec 'cypress/e2e/features/**/*.feature'",
+    "cy:run:features:login": "cypress run --spec 'cypress/e2e/features/login.feature'",
+    "cy:run:features:checkout": "cypress run --spec 'cypress/e2e/features/checkout.feature'",
+    "cucumber:report": "node scripts/generate-cucumber-report.js",
+    "cucumber:run": "npm run cy:run:features && npm run cucumber:report",
+    "cucumber:report:open": "open cypress/reports/cucumber-html/index.html",
     "report:open": "open cypress/reports/html/index.html"
   },
   "devDependencies": {
@@ -20,5 +26,13 @@
     "mochawesome-merge": "^4.3.0",
     "mochawesome-report-generator": "^6.2.0",
     "multiple-cucumber-html-reporter": "^3.10.0"
+  },
+  "cypress-cucumber-preprocessor": {
+    "nonGlobalStepDefinitions": false,
+    "stepDefinitions": "cypress/e2e/step-definitions/**/*.steps.js",
+    "json": {
+      "enabled": true,
+      "output": "cypress/reports/cucumber-json/cucumber-report.json"
+    }
   }
 }
