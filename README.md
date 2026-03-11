@@ -6,8 +6,10 @@
 
 [![Cypress](https://img.shields.io/badge/Cypress-14.x-04C38E?logo=cypress)](https://www.cypress.io/)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Cucumber](https://img.shields.io/badge/Cucumber-BDD-23D96C?logo=cucumber)](https://cucumber.io/)
 [![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=nodedotjs)](https://nodejs.org/)
 [![Mochawesome](https://img.shields.io/badge/Report-Mochawesome-blue)](https://github.com/adamgruber/mochawesome)
+[![Cucumber Report](https://img.shields.io/badge/Report-Cucumber%20HTML-green)](https://github.com/WasiqB/multiple-cucumber-html-reporter)
 [![License: ISC](https://img.shields.io/badge/License-ISC-yellow.svg)](https://opensource.org/licenses/ISC)
 
 </div>
@@ -16,26 +18,28 @@
 
 ## 📖 Overview
 
-A **production-ready Cypress E2E automation framework** that automates the complete purchase journey on [saucedemo.com](https://www.saucedemo.com/) — from login to order confirmation — using **Cypress**, **JavaScript (ES6+)**, **Page Object Model**, and **Mochawesome HTML reports** with embedded screenshots.
+A **production-ready Cypress E2E automation framework** that automates the complete purchase journey on [saucedemo.com](https://www.saucedemo.com/) — from login to order confirmation — using **Cypress**, **JavaScript (ES6+)**, **Page Object Model**, **Cucumber BDD (Gherkin)**, and **dual reporting** (Mochawesome + Multiple Cucumber HTML Reporter).
 
 ### ✨ Key Features
 
 | Feature | Description |
 |---------|-------------|
 | 🌲 **Cypress 14** | Fast, reliable browser automation |
+| 🥒 **Cucumber BDD** | Gherkin `.feature` files with step definitions |
 | 📄 **Page Object Model** | Clean, reusable page abstractions |
 | 🔧 **Custom Commands** | Reusable `cy.login()`, `cy.addToCart()` etc. |
-| 📊 **Mochawesome Reports** | Beautiful HTML reports with embedded screenshots |
+| 📊 **Dual Reporting** | Mochawesome (spec tests) + Cucumber HTML (BDD tests) |
 | 📸 **Auto Screenshots** | Captured on failure + manual `cy.screenshot()` |
-| 🎥 **Video Recording** | Full test run videos saved automatically |
 | 📦 **Fixtures** | Centralised test data in JSON files |
 | ❌ **Negative Tests** | Invalid login, locked out, empty fields |
 | 🔁 **Retry Support** | Built-in Cypress retry on flaky assertions |
+| 🔗 **VS Code Navigation** | Ctrl+Click from `.feature` step → step definition |
 
 ---
 
 ## 🏗️ Architecture
 
+### Spec-based Tests (`.cy.js`)
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    Test Spec (.cy.js)                        │
@@ -46,15 +50,33 @@ A **production-ready Cypress E2E automation framework** that automates the compl
 │               Page Object Model (.js)                        │
 │      Encapsulates selectors + actions per page              │
 └────────────────────────┬────────────────────────────────────┘
+                         │  drives
+┌────────────────────────▼────────────────────────────────────┐
+│                  Cypress Test Runner                         │
+│              → Mochawesome HTML Report                      │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### BDD Cucumber Tests (`.feature`)
+```
+┌─────────────────────────────────────────────────────────────┐
+│               Feature File (.feature)                        │
+│         Plain English Gherkin scenarios                     │
+└────────────────────────┬────────────────────────────────────┘
+                         │  maps to
+┌────────────────────────▼────────────────────────────────────┐
+│            Step Definitions (.steps.js)                      │
+│         Given / When / Then implementations                 │
+└────────────────────────┬────────────────────────────────────┘
                          │  uses
 ┌────────────────────────▼────────────────────────────────────┐
-│              Custom Commands (commands.js)                   │
-│      cy.login(), cy.addToCart(), cy.goToCart() etc.         │
+│               Page Object Model (.js)                        │
+│      Encapsulates selectors + actions per page              │
 └────────────────────────┬────────────────────────────────────┘
                          │  drives
 ┌────────────────────────▼────────────────────────────────────┐
 │                  Cypress Test Runner                         │
-│         Chrome / Firefox / Edge / Electron                  │
+│         → Cucumber JSON → Cucumber HTML Report              │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -66,30 +88,46 @@ A **production-ready Cypress E2E automation framework** that automates the compl
 cypress-saucedemo/
 │
 ├── 📂 cypress/
-│   ├── 📂 e2e/                          # Test specs
-│   │   ├── login.cy.js                  # Login tests (positive + negative)
-│   │   └── checkout.cy.js               # E2E purchase journey tests
+│   ├── 📂 e2e/
+│   │   ├── login.cy.js                        # Spec: Login tests (positive + negative)
+│   │   ├── checkout.cy.js                     # Spec: E2E purchase journey tests
+│   │   │
+│   │   ├── 📂 features/                       # 🥒 Cucumber BDD feature files
+│   │   │   ├── login.feature                  # Login scenarios (Gherkin)
+│   │   │   └── checkout.feature               # Checkout scenarios (Gherkin)
+│   │   │
+│   │   └── 📂 step-definitions/               # 🥒 Cucumber step implementations
+│   │       ├── login.steps.js                 # Given/When/Then for login
+│   │       └── checkout.steps.js              # Given/When/Then for checkout
 │   │
-│   ├── 📂 pages/                        # Page Object Models
-│   │   ├── LoginPage.js                 # Login page selectors + actions
-│   │   ├── InventoryPage.js             # Products page
-│   │   ├── CartPage.js                  # Shopping cart page
-│   │   └── CheckoutPage.js              # Checkout flow (step 1, 2, confirm)
+│   ├── 📂 pages/                              # Page Object Models
+│   │   ├── LoginPage.js                       # Login page selectors + actions
+│   │   ├── InventoryPage.js                   # Products page
+│   │   ├── CartPage.js                        # Shopping cart page
+│   │   └── CheckoutPage.js                    # Checkout flow (step 1, 2, confirm)
 │   │
 │   ├── 📂 support/
-│   │   ├── commands.js                  # Custom Cypress commands
-│   │   └── e2e.js                       # Global support file
+│   │   ├── commands.js                        # Custom Cypress commands
+│   │   └── e2e.js                             # Global support file
 │   │
 │   ├── 📂 fixtures/
-│   │   └── users.json                   # Test user data
+│   │   └── users.json                         # Test user data
 │   │
-│   └── 📂 reports/                      # Generated reports (gitignored)
-│       ├── html/                        # Mochawesome HTML report
-│       ├── screenshots/                 # Failure screenshots
-│       └── videos/                      # Test run videos
+│   └── 📂 reports/                            # Generated reports (gitignored)
+│       ├── html/                              # Mochawesome HTML report
+│       ├── cucumber-html/                     # Cucumber HTML report
+│       ├── cucumber-json/                     # Cucumber JSON output
+│       └── screenshots/                       # Failure screenshots
 │
-├── cypress.config.js                    # Cypress configuration
-├── package.json                         # Dependencies & npm scripts
+├── 📂 scripts/
+│   └── generate-cucumber-report.js            # Generates Cucumber HTML report
+│
+├── 📂 .vscode/
+│   ├── settings.json                          # Cucumber step navigation config
+│   └── extensions.json                        # Recommended VS Code extensions
+│
+├── cypress.config.js                          # Cypress + Cucumber configuration
+├── package.json                               # Dependencies & npm scripts
 └── README.md
 ```
 
@@ -102,6 +140,7 @@ cypress-saucedemo/
 - **Node.js 18+** → [Download](https://nodejs.org/)
 - **npm 9+** (comes with Node.js)
 - **Google Chrome** (latest)
+- **VS Code** with [Cucumber extension](https://marketplace.visualstudio.com/items?itemName=cucumberopen.cucumber-official) *(for step navigation)*
 
 ### 1️⃣ Clone the Repository
 
@@ -120,66 +159,147 @@ npm install
 
 ## ▶️ Running Tests
 
-### Open Cypress Test Runner (interactive)
+### 🥒 Cucumber BDD Tests (`.feature` files)
 
 ```bash
+# Run all feature files
+npm run cy:run:features
+
+# Run login feature only
+npm run cy:run:features:login
+
+# Run checkout feature only
+npm run cy:run:features:checkout
+
+# Run features + auto-generate Cucumber HTML report
+npm run cucumber:run
+```
+
+### 📋 Spec-based Tests (`.cy.js` files)
+
+```bash
+# Open Cypress interactive runner
 npm run cy:open
-```
 
-### Run all tests headlessly
-
-```bash
+# Run all spec tests headlessly
 npm run cy:run
-```
 
-### Run specific spec files
-
-```bash
-# Login tests only
+# Run login spec only
 npm run cy:run:login
 
-# Checkout / E2E tests only
+# Run checkout spec only
 npm run cy:run:checkout
-```
 
-### Run in headed mode (see the browser)
-
-```bash
+# Run in headed mode (see the browser)
 npm run cy:run:headed
-```
 
-### Run in Chrome browser
-
-```bash
+# Run in Chrome browser
 npm run cy:run:chrome
 ```
 
 ---
 
-## 📊 Mochawesome HTML Report
+## 📊 Reports
 
-The report is **automatically generated** after every `cypress run`. No extra steps needed!
+### 🥒 Cucumber HTML Report (`multiple-cucumber-html-reporter`)
 
 ```bash
-# Run tests (report auto-generated in cypress/reports/html/)
+# Step 1: Run feature tests (generates JSON output)
+npm run cy:run:features
+
+# Step 2: Generate Cucumber HTML report
+npm run cucumber:report
+
+# Step 3: Open the report
+npm run cucumber:report:open
+```
+
+> Or run all 3 steps in one command:
+> ```bash
+> npm run cucumber:run
+> ```
+
+Report location: `cypress/reports/cucumber-html/index.html`
+
+The Cucumber HTML report includes:
+- 📊 **Feature-level summary** with pass/fail charts
+- 🥒 **Gherkin step breakdown** (Given/When/Then per scenario)
+- ⏱️ **Duration** per scenario and step
+- 🏷️ **Tag filtering** (`@smoke`, `@e2e`, `@negative`)
+- 🖥️ **Metadata** — browser, platform, execution time
+- 📋 **Custom data** — project name, release, framework
+
+### 📋 Mochawesome HTML Report
+
+```bash
+# Run spec tests (report auto-generated)
 npm run cy:run
 
-# Open the report in browser
+# Open the report
 npm run report:open
 ```
 
-> The report is saved to `cypress/reports/html/index.html` and includes:
-> - ✅ Pass/Fail status per test
-> - 📸 **Embedded screenshots** on failure
-> - ⏱️ Execution time per test
-> - 📋 Full test hierarchy (describe → context → it)
-> - 📈 Summary charts
+Report location: `cypress/reports/html/index.html`
 
 ---
 
 ## 🧪 Test Scenarios
 
-### 🔐 Login Tests (`login.cy.js`)
+### 🥒 Cucumber BDD — Login Feature (`login.feature`)
+
+| Tag | Scenario | Expected Result |
+|-----|----------|----------------|
+| `@smoke` | Successful login with valid credentials | ✅ Redirected to inventory |
+| `@negative` | Failed login with invalid credentials | ❌ Error message shown |
+| `@negative` | Login with locked out user | 🔒 Locked out error shown |
+| `@negative` | Login with empty username | ❌ "Username is required" |
+| `@negative` | Login with empty password | ❌ "Password is required" |
+
+```gherkin
+Feature: Saucedemo Login
+
+  Background:
+    Given I open the Saucedemo login page
+
+  @smoke
+  Scenario: Successful login with valid credentials
+    When I enter username "standard_user" and password "secret_sauce"
+    And I click the Login button
+    Then I should be redirected to the inventory page
+    And I should see the page title "Swag Labs"
+```
+
+### 🥒 Cucumber BDD — Checkout Feature (`checkout.feature`)
+
+| Tag | Scenario | Description |
+|-----|----------|-------------|
+| `@e2e @smoke` | Full purchase journey — single item | Login → Add → Cart → Checkout → Confirm |
+| `@e2e` | Purchase journey — multiple items | Add 2 items, verify both in summary |
+| `@negative` | Missing checkout info shows error | "First Name is required" |
+| `@e2e` | Remove item from cart | Cart becomes empty |
+| `@e2e` | Back to products after confirmation | Returns to inventory |
+
+```gherkin
+Feature: Saucedemo E2E Purchase Journey
+
+  Background:
+    Given I am logged in as "standard_user" with password "secret_sauce"
+
+  @e2e @smoke
+  Scenario: Complete full purchase journey with single item
+    When I add "Sauce Labs Backpack" to the cart
+    Then the cart badge should show "1"
+    When I go to the cart
+    Then I should see "Sauce Labs Backpack" in the cart
+    When I click Checkout
+    And I fill in first name "John" last name "Doe" and postal code "10001"
+    And I click Continue
+    Then I should see the order summary with "Sauce Labs Backpack"
+    When I click Finish
+    Then I should see the order confirmation "Thank you for your order!"
+```
+
+### 📋 Spec Tests — Login (`login.cy.js`)
 
 | Test | Type | Expected Result |
 |------|------|----------------|
@@ -193,7 +313,7 @@ npm run report:open
 | Both fields empty | ❌ Negative | "Username is required" error |
 | **Intentional failure demo** | 💥 Demo | Fails → 📸 screenshot captured |
 
-### 🛒 E2E Checkout Tests (`checkout.cy.js`)
+### 📋 Spec Tests — Checkout (`checkout.cy.js`)
 
 | Test | Description |
 |------|-------------|
@@ -202,37 +322,6 @@ npm run report:open
 | Missing checkout info | Shows "First Name is required" error |
 | Remove item from cart | Item removed, cart empty |
 | Back to products after order | Returns to inventory page |
-
-#### Full E2E Journey:
-
-```javascript
-// Login
-cy.loginAsStandardUser();
-
-// Add to cart
-InventoryPage.addItemToCart('Sauce Labs Backpack');
-InventoryPage.assertCartBadge('1');
-
-// Go to cart
-InventoryPage.goToCart();
-CartPage.assertItemInCart('Sauce Labs Backpack');
-
-// Checkout
-CartPage.clickCheckout();
-CheckoutPage.fillCheckoutInfo('John', 'Doe', '10001');
-CheckoutPage.clickContinue();
-
-// Verify summary
-CheckoutPage.assertOrderSummaryContains('Sauce Labs Backpack');
-CheckoutPage.assertSubtotalVisible();
-
-// Place order
-CheckoutPage.clickFinish();
-CheckoutPage.assertOnConfirmationPage();  // ✅ "Thank you for your order!"
-
-// Screenshot
-cy.screenshot('order-confirmation');
-```
 
 ---
 
@@ -307,31 +396,77 @@ cy.screenshot('order-confirmation');
 ```javascript
 module.exports = defineConfig({
   e2e: {
-    baseUrl: 'https://www.saucedemo.com',  // App URL
-    viewportWidth: 1280,                    // Browser width
-    viewportHeight: 720,                    // Browser height
-    defaultCommandTimeout: 10000,           // Element wait timeout (ms)
-    pageLoadTimeout: 30000,                 // Page load timeout (ms)
-    video: true,                            // Record videos
-    screenshotOnRunFailure: true,           // Auto screenshot on failure
-    reporter: 'cypress-mochawesome-reporter'
-  }
+    baseUrl: 'https://www.saucedemo.com',
+    specPattern: [
+      'cypress/e2e/**/*.cy.js',      // Spec tests
+      'cypress/e2e/**/*.feature',    // Cucumber BDD tests
+    ],
+    screenshotOnRunFailure: true,
+    reporter: 'cypress-mochawesome-reporter',
+    async setupNodeEvents(on, config) {
+      require('cypress-mochawesome-reporter/plugin')(on);
+      await addCucumberPreprocessorPlugin(on, config);  // Cucumber JSON output
+      on('file:preprocessor', createBundler({ plugins: [createEsbuildPlugin(config)] }));
+      return config;
+    },
+  },
 });
+```
+
+### Cucumber Config (`package.json`)
+
+```json
+"cypress-cucumber-preprocessor": {
+  "stepDefinitions": "cypress/e2e/step-definitions/**/*.steps.js",
+  "json": {
+    "enabled": true,
+    "output": "cypress/reports/cucumber-json/cucumber-report.json"
+  }
+}
 ```
 
 ---
 
 ## 📦 NPM Scripts Reference
 
-| Script | Command | Description |
-|--------|---------|-------------|
-| `npm run cy:open` | `cypress open` | Open interactive test runner |
-| `npm run cy:run` | `cypress run` | Run all tests headlessly |
-| `npm run cy:run:login` | `cypress run --spec login.cy.js` | Run login tests only |
-| `npm run cy:run:checkout` | `cypress run --spec checkout.cy.js` | Run checkout tests only |
-| `npm run cy:run:headed` | `cypress run --headed` | Run with visible browser |
-| `npm run cy:run:chrome` | `cypress run --browser chrome` | Run in Chrome |
-| `npm run report:open` | `open cypress/reports/html/index.html` | Open HTML report |
+| Script | Description |
+|--------|-------------|
+| `npm run cy:open` | Open interactive Cypress runner |
+| `npm run cy:run` | Run all spec tests headlessly |
+| `npm run cy:run:login` | Run login spec only |
+| `npm run cy:run:checkout` | Run checkout spec only |
+| `npm run cy:run:headed` | Run with visible browser |
+| `npm run cy:run:chrome` | Run in Chrome |
+| `npm run cy:run:features` | Run all `.feature` files |
+| `npm run cy:run:features:login` | Run login feature only |
+| `npm run cy:run:features:checkout` | Run checkout feature only |
+| `npm run cucumber:report` | Generate Cucumber HTML report |
+| `npm run cucumber:run` | Run features + generate report |
+| `npm run cucumber:report:open` | Open Cucumber HTML report |
+| `npm run report:open` | Open Mochawesome HTML report |
+
+---
+
+## 🔗 VS Code — Cucumber Step Navigation
+
+To enable **Ctrl+Click** navigation from `.feature` steps → step definitions:
+
+### 1. Install the Cucumber Extension
+Open VS Code Extensions (`Cmd+Shift+X`) and install:
+- **Cucumber** by `cucumberopen` (ID: `cucumberopen.cucumber-official`)
+
+### 2. Settings (already configured in `.vscode/settings.json`)
+```json
+{
+  "cucumber.features": ["cypress/e2e/features/**/*.feature"],
+  "cucumber.glue": ["cypress/e2e/step-definitions/**/*.steps.js"]
+}
+```
+
+### 3. How to Navigate
+1. Open any `.feature` file
+2. Hold **Cmd** (Mac) / **Ctrl** (Windows) and click on a step
+3. VS Code jumps directly to the matching step definition
 
 ---
 
@@ -352,14 +487,14 @@ module.exports = defineConfig({
 
 ## 🔁 Comparison: Three Automation Frameworks
 
-| Feature | Cypress (this) | Playwright | Selenium + Cucumber |
-|---------|---------------|------------|---------------------|
+| Feature | **Cypress (this)** | Playwright | Selenium + Cucumber |
+|---------|-------------------|------------|---------------------|
 | Language | JavaScript | TypeScript | Java |
-| Style | Spec-based | Spec-based | BDD (Gherkin) |
-| Report | Mochawesome | Allure | Allure |
+| BDD Support | ✅ Cucumber | ✅ Cucumber | ✅ Cucumber (native) |
+| Spec Style | ✅ Mocha | ✅ Playwright Test | ❌ |
+| Report | Mochawesome + Cucumber HTML | Allure | Allure |
 | Speed | ⚡ Fast | ⚡ Fast | 🐢 Slower |
 | Setup | Simple | Simple | Complex |
-| Browser | Chrome/FF/Edge | All browsers | Chrome/FF/Edge |
 | Screenshots | Auto on failure | Auto on failure | Auto on failure |
 | Videos | ✅ Built-in | ✅ Built-in | ❌ Not built-in |
 
@@ -369,15 +504,16 @@ module.exports = defineConfig({
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/my-new-test`
-3. Add your test in `cypress/e2e/`
-4. Add page objects in `cypress/pages/`
-5. Run tests: `npm run cy:run`
-6. Push and create a Pull Request
+3. **For BDD tests:** Add `.feature` in `cypress/e2e/features/` + steps in `cypress/e2e/step-definitions/`
+4. **For spec tests:** Add `.cy.js` in `cypress/e2e/`
+5. Add page objects in `cypress/pages/` if needed
+6. Run tests: `npm run cucumber:run` or `npm run cy:run`
+7. Push and create a Pull Request
 
 ---
 
 <div align="center">
 
-Made with ❤️ using Cypress + JavaScript + Mochawesome
+Made with ❤️ using Cypress + Cucumber BDD + JavaScript + Mochawesome
 
 </div>
